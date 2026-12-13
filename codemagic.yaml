@@ -1,13 +1,13 @@
 workflows:
   android-apk-workflow:
-    name: Build SKEPRAJ PLAY Android APK
+    name: Build SKEPRAJ PLAY Real AdMob APK
     max_build_duration: 15
     environment:
       java: 17
     scripts:
       - name: Build Debug APK
         script: |
-          if [ -d "skepraj_play_apk" ]; then cd skepraj_play_apk; fi
+          if [ -d "skepraj_play_admob" ]; then cd skepraj_play_admob; fi
           gradle assembleDebug
     artifacts:
       - "**/build/outputs/apk/debug/*.apk"

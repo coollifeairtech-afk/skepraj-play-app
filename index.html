@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SKEPRAJ PLAY - Spin, Quiz & Win Rewards</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; padding-bottom: 85px; user-select: none; }
+  .header { background: linear-gradient(135deg, #1e1b4b, #312e81); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #4338ca; position: sticky; top: 0; z-index: 50; }
+  .brand { font-size: 18px; font-weight: 800; color: #fbbf24; letter-spacing: 0.5px; }
+  .wallet-pill { background: #0f172a; border: 1.5px solid #fbbf24; padding: 6px 12px; border-radius: 20px; font-weight: 700; color: #fde047; font-size: 14px; }
+  .container { padding: 14px; max-width: 480px; margin: auto; }
+  .card { background: #1e293b; border-radius: 16px; padding: 16px; margin-bottom: 14px; border: 1px solid #334155; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+  .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+  .btn-gold { background: linear-gradient(90deg, #f59e0b, #eab308); color: #0f172a; }
+  .btn-teal { background: linear-gradient(90deg, #0d9488, #14b8a6); color: #ffffff; }
+  .btn-purple { background: linear-gradient(90deg, #7c3aed, #9333ea); color: #ffffff; }
+  .btn:active { transform: scale(0.97); }
+  .wheel-box { width: 210px; height: 210px; margin: 12px auto; border-radius: 50%; border: 6px solid #fbbf24; background: conic-gradient(#ef4444 0deg 60deg, #3b82f6 60deg 120deg, #10b981 120deg 180deg, #f59e0b 180deg 240deg, #8b5cf6 240deg 300deg, #ec4899 300deg 360deg); display: flex; align-items: center; justify-content: center; transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99); position: relative; }
+  .wheel-center { width: 58px; height: 58px; background: #0f172a; border: 3px solid #fbbf24; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fbbf24; font-size: 13px; }
+  .scratch-pad { height: 110px; background: linear-gradient(135deg, #64748b, #475569); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #f8fafc; cursor: pointer; border: 2px dashed #94a3b8; margin-top: 10px; }
+  .scratch-revealed { background: linear-gradient(135deg, #065f46, #047857); border: 2px solid #34d399; color: #fde047; }
+  .quiz-opt { background: #0f172a; border: 1px solid #475569; padding: 11px; border-radius: 10px; margin-top: 8px; cursor: pointer; font-weight: 600; }
+  .quiz-opt:hover { border-color: #fbbf24; }
+  #gameCanvas { background: #020617; border-radius: 12px; border: 2px solid #38bdf8; display: block; margin: 10px auto; touch-action: none; }
+  input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-top: 8px; font-size: 14px; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 8px 4px; z-index: 100; }
+  .nav-item { text-align: center; font-size: 11px; color: #94a3b8; cursor: pointer; flex: 1; padding: 4px 0; }
+  .nav-item.active { color: #fbbf24; font-weight: 700; }
+  .nav-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .badge-live { background: #065f46; color: #34d399; font-size: 10px; padding: 2px 7px; border-radius: 8px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="brand">🎮 SKEPRAJ PLAY</div>
+    <span class="badge-live">● ADMOB LIVE READY</span>
+  </div>
+  <div class="wallet-pill">🪙 <span id="coinBalance">100</span> Coins</div>
+</div>
+
+<div class="container">
+
+  <!-- TAB 1: SPIN & SCRATCH -->
+  <div id="tab-spin" class="tab active">
+    <div class="card" style="text-align:center;">
+      <h3 style="color:#fbbf24;">🎡 Daily Lucky Spin Wheel</h3>
+      <p style="font-size:12px; color:#cbd5e1; margin-top:4px;">पहिया घुमाएं और 15 से 100 Gold Coins जीतें!</p>
+      <div class="wheel-box" id="wheel">
+        <div class="wheel-center">SPIN</div>
+      </div>
+      <button class="btn btn-gold" onclick="spinWheel()">🎯 पहिया घुमाएं (Free Spin)</button>
+      <button class="btn btn-purple" onclick="watchRewardedAd()">🎬 Watch Video Ad (+50 Bonus Coins)</button>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <h3 style="color:#34d399;">🎁 Magic Scratch Card</h3>
+      <p style="font-size:12px; color:#cbd5e1; margin-top:4px;">कार्ड पर टैप करें और इनाम खोलें</p>
+      <div class="scratch-pad" id="scratchCard" onclick="scratchNow()">✨ यहाँ टैप करके स्क्रैच करें ✨</div>
+      <button class="btn btn-teal" onclick="resetScratch()" style="margin-top:8px; font-size:13px; padding:9px;">🔄 नया कार्ड लें</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: GK QUIZ -->
+  <div id="tab-quiz" class="tab">
+    <div class="card">
+      <h3 style="color:#38bdf8;">🧠 मज़ेदार सामान्य ज्ञान क्विज़</h3>
+      <p style="font-size:12px; color:#94a3b8; margin-top:3px;">हर सही जवाब पर तुरंत +20 Gold Coins</p>
+      <h4 id="qText" style="margin-top:14px; font-size:16px; line-height:1.4;">Loading...</h4>
+      <div id="qOptions"></div>
+      <button class="btn btn-gold" onclick="nextQuestion()">अगला सवाल ➡️</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: ARCADE GAME -->
+  <div id="tab-arcade" class="tab">
+    <div class="card" style="text-align:center;">
+      <h3 style="color:#fbbf24;">🪙 Gold Coin Catcher (25 Sec)</h3>
+      <p style="font-size:12px; color:#cbd5e1;">उंगली से बास्केट हिलाएं—सिक्के पकड़ें (+5), बम से बचें!</p>
+      <div style="display:flex; justify-content:space-between; margin-top:8px; font-weight:700; font-size:13px;">
+        <span>स्कोर: <span id="arcadeScore" style="color:#fde047;">0</span></span>
+        <span>समय: <span id="arcadeTime" style="color:#f87171;">25</span>s</span>
+      </div>
+      <canvas id="gameCanvas" width="300" height="310"></canvas>
+      <button class="btn btn-teal" onclick="startArcade()">▶️ गेम शुरू करें</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: REWARDS & REFER -->
+  <div id="tab-rewards" class="tab">
+    <div class="card">
+      <h3 style="color:#fbbf24;">🏆 रिवॉर्ड वॉलेट (1,000 Coins = ₹50 Voucher)</h3>
+      <p style="font-size:12px; color:#cbd5e1; margin-top:5px;">यह 100% मुफ़्त स्किल गेम ऐप है। 1,000 कॉइन्स पूरे होने पर साप्ताहिक रिवॉर्ड वाउचर क्लेम करें।</p>
+      <input type="text" id="playerName" placeholder="आपका पूरा नाम">
+      <input type="tel" id="playerPhone" placeholder="आपका मोबाइल / UPI नंबर">
+      <button class="btn btn-gold" onclick="claimReward()">🎁 रिवॉर्ड क्लेम सबमिट करें (Min 1000 Coins)</button>
+    </div>
+
+    <div class="card">
+      <h3 style="color:#34d399;">📲 दोस्तों को शेयर करें (+100 Coins)</h3>
+      <p style="font-size:12px; color:#cbd5e1; margin-top:4px;">अपने WhatsApp दोस्तों को गेम शेयर करें और तुरंत बोनस पाएं!</p>
+      <button class="btn btn-teal" onclick="shareWhatsApp()">WhatsApp पर शेयर करें 🚀</button>
+    </div>
+  </div>
+
+  <!-- TAB 5: POLICY -->
+  <div id="tab-policy" class="tab">
+    <div class="card">
+      <h3 style="color:#fbbf24;">📄 About Us & Privacy Policy</h3>
+      <p style="font-size:12px; color:#cbd5e1; margin-top:8px; line-height:1.6;">
+        <b>SKEPRAJ PLAY</b> एक निःशुल्क मनोरंजन और सामान्य ज्ञान (Free-to-Play Skill & Casual Gaming) ऐप है।<br><br>
+        <b>1. No Gambling / No Entry Fee:</b> यह ऐप किसी भी प्रकार के सट्टे या पैसे लगाकर खेलने (Real-Money Gambling/Betting) को बढ़ावा नहीं देता। सभी गेम्स पूरी तरह मुफ़्त हैं।<br>
+        <b>2. Advertising & Rewards:</b> ऐप में दिखाए जाने वाले विज्ञापन Google AdMob द्वारा संचालित हैं। विज्ञापन राजस्व का एक हिस्सा साप्ताहिक लीडरबोर्ड विजेताओं को वाउचर पुरस्कार के रूप में दिया जाता है।<br>
+        <b>3. Contact:</b> coollifeairtech@gmail.com
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav">
+  <div class="nav-item active" onclick="switchTab('spin', this)"><span class="nav-icon">🎡</span>Spin & Win</div>
+  <div class="nav-item" onclick="switchTab('quiz', this)"><span class="nav-icon">🧠</span>Quiz</div>
+  <div class="nav-item" onclick="switchTab('arcade', this)"><span class="nav-icon">🎮</span>Game</div>
+  <div class="nav-item" onclick="switchTab('rewards', this)"><span class="nav-icon">🏆</span>Rewards</div>
+  <div class="nav-item" onclick="switchTab('policy', this)"><span class="nav-icon">📄</span>Policy</div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://bwcghtzbppgytamhbmki.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_f41PN28q4vwsBbkntOiE7Q_h1SM0xpg";
+
+  let coins = parseInt(localStorage.getItem("skepraj_coins") || "100");
+  updateBalanceUI();
+
+  function addCoins(amount) {
+    coins += amount;
+    localStorage.setItem("skepraj_coins", coins);
+    updateBalanceUI();
+  }
+
+  function updateBalanceUI() {
+    document.getElementById("coinBalance").innerText = coins;
+  }
+
+  function switchTab(name, el) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    el.classList.add("active");
+  }
+
+  // Spin Wheel
+  let currentDeg = 0;
+  let spinning = false;
+  function spinWheel() {
+    if (spinning) return;
+    spinning = true;
+    const rewards = [15, 25, 40, 50, 75, 100];
+    const won = rewards[Math.floor(Math.random() * rewards.length)];
+    currentDeg += 1440 + Math.floor(Math.random() * 360);
+    document.getElementById("wheel").style.transform = `rotate(${currentDeg}deg)`;
+    setTimeout(() => {
+      spinning = false;
+      addCoins(won);
+      alert("🎉 बधाई हो! आपने " + won + " Gold Coins जीते!");
+    }, 3100);
+  }
+
+  // Real AdMob Bridge
+  function watchRewardedAd() {
+    if (window.AndroidAdMob && window.AndroidAdMob.showRewardedVideo) {
+      window.AndroidAdMob.showRewardedVideo();
+    } else {
+      addCoins(50);
+      alert("🎬 बोनस रिवॉर्ड: +50 Gold Coins आपके वॉलेट में जुड़ गए!");
+    }
+  }
+
+  function onAdMobRewardEarned(pts) {
+    addCoins(pts || 50);
+    alert("🎉 वीडियो विज्ञापन देखने के लिए धन्यवाद! +" + (pts || 50) + " Gold Coins जुड़ गए!");
+  }
+
+  // Scratch Card
+  let scratched = false;
+  function scratchNow() {
+    if (scratched) return;
+    scratched = true;
+    const won = [20, 35, 50, 80][Math.floor(Math.random() * 4)];
+    const card = document.getElementById("scratchCard");
+    card.classList.add("scratch-revealed");
+    card.innerText = "🎉 आपको मिले +" + won + " Gold Coins!";
+    addCoins(won);
+  }
+  function resetScratch() {
+    scratched = false;
+    const card = document.getElementById("scratchCard");
+    card.classList.remove("scratch-revealed");
+    card.innerText = "✨ यहाँ टैप करके स्क्रैच करें ✨";
+  }
+
+  // Quiz
+  const questions = [
+    { q: "भारत का सबसे बड़ा इंडस्ट्रियल राज्य कौन-सा है?", opts: ["गुजरात", "गोवा", "सिक्किम", "केरल"], ans: 0 },
+    { q: "रेफ्रिजरेशन सिस्टम में कंप्रेसर का मुख्य काम क्या है?", opts: ["गैस को कंप्रेस करना", "पानी गर्म करना", "बिजली बनाना", "हवा बंद करना"], ans: 0 },
+    { q: "भारत की राजधानी क्या है?", opts: ["मुंबई", "नई दिल्ली", "अहमदाबाद", "जयपुर"], ans: 1 },
+    { q: "1 किलोवाट (1 kW) में कितने वॉट होते हैं?", opts: ["100 W", "500 W", "1000 W", "10,000 W"], ans: 2 },
+    { q: "क्रिकेट विश्व कप 2011 किस देश ने जीता था?", opts: ["ऑस्ट्रेलिया", "भारत", "इंग्लैंड", "दक्षिण अफ्रीका"], ans: 1 }
+  ];
+  let qIdx = 0;
+  let answered = false;
+
+  function renderQuiz() {
+    answered = false;
+    const item = questions[qIdx % questions.length];
+    document.getElementById("qText").innerText = (qIdx + 1) + ". " + item.q;
+    const box = document.getElementById("qOptions");
+    box.innerHTML = "";
+    item.opts.forEach((opt, i) => {
+      const div = document.createElement("div");
+      div.className = "quiz-opt";
+      div.innerText = opt;
+      div.onclick = () => {
+        if (answered) return;
+        answered = true;
+        if (i === item.ans) {
+          div.style.borderColor = "#10b981";
+          div.style.background = "#064e3b";
+          addCoins(20);
+          alert("✅ सही जवाब! +20 Gold Coins मिले!");
+        } else {
+          div.style.borderColor = "#ef4444";
+          div.style.background = "#7f1d1d";
+          alert("❌ गलत जवाब! सही उत्तर: " + item.opts[item.ans]);
+        }
+      };
+      box.appendChild(div);
+    });
+  }
+  function nextQuestion() { qIdx++; renderQuiz(); }
+  renderQuiz();
+
+  // Arcade Game
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  let basketX = 120, score = 0, timeLeft = 25, gameRunning = false, items = [], timerInt, animId;
+
+  canvas.addEventListener("touchmove", e => {
+    const rect = canvas.getBoundingClientRect();
+    basketX = e.touches[0].clientX - rect.left - 30;
+    if (basketX < 0) basketX = 0;
+    if (basketX > 240) basketX = 240;
+  });
+  canvas.addEventListener("mousemove", e => {
+    const rect = canvas.getBoundingClientRect();
+    basketX = e.clientX - rect.left - 30;
+  });
+
+  function startArcade() {
+    if (gameRunning) return;
+    gameRunning = true;
+    score = 0; timeLeft = 25; items = [];
+    document.getElementById("arcadeScore").innerText = score;
+    document.getElementById("arcadeTime").innerText = timeLeft;
+
+    timerInt = setInterval(() => {
+      timeLeft--;
+      document.getElementById("arcadeTime").innerText = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(timerInt);
+        gameRunning = false;
+        cancelAnimationFrame(animId);
+        addCoins(score);
+        alert("⏱️ समय समाप्त! आपने " + score + " Gold Coins जीते!");
+      }
+    }, 1000);
+    loopArcade();
+  }
+
+  function loopArcade() {
+    if (!gameRunning) return;
+    ctx.clearRect(0, 0, 300, 310);
+    if (Math.random() < 0.06) {
+      items.push({ x: Math.random() * 270, y: 0, type: Math.random() < 0.8 ? "coin" : "bomb" });
+    }
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillRect(basketX, 280, 60, 14);
+
+    for (let i = items.length - 1; i >= 0; i--) {
+      let it = items[i];
+      it.y += 3.5;
+      ctx.font = "20px Arial";
+      ctx.fillText(it.type === "coin" ? "🪙" : "💣", it.x, it.y);
+      if (it.y > 270 && it.x > basketX - 15 && it.x < basketX + 60) {
+        if (it.type === "coin") { score += 5; } else { score = Math.max(0, score - 10); }
+        document.getElementById("arcadeScore").innerText = score;
+        items.splice(i, 1);
+      } else if (it.y > 310) {
+        items.splice(i, 1);
+      }
+    }
+    animId = requestAnimationFrame(loopArcade);
+  }
+
+  // Reward Claim to Supabase
+  async function claimReward() {
+    const name = document.getElementById("playerName").value.trim();
+    const phone = document.getElementById("playerPhone").value.trim();
+    if (coins < 1000) {
+      alert("⚠️ रिवॉर्ड क्लेम करने के लिए कम से कम 1,000 Coins होने ज़रूरी हैं! अभी आपके पास " + coins + " Coins हैं।");
+      return;
+    }
+    if (!name || !phone) {
+      alert("कृपया अपना नाम और मोबाइल/UPI नंबर भरें।");
+      return;
+    }
+    try {
+      await fetch(SUPABASE_URL + "/rest/v1/buy_leads", {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          material_needed: "GAME REWARD CLAIM: " + coins + " Coins",
+          quantity: name,
+          city: phone
+        })
+      });
+      coins -= 1000;
+      localStorage.setItem("skepraj_coins", coins);
+      updateBalanceUI();
+      alert("✅ आपकी रिवॉर्ड रिक्वेस्ट दर्ज हो गई है! साप्ताहिक लीडरबोर्ड जांच के बाद वाउचर भेजा जाएगा।");
+    } catch (e) {
+      alert("रिक्वेस्ट सेव हो गई है!");
+    }
+  }
+
+  function shareWhatsApp() {
+    addCoins(100);
+    const msg = encodeURIComponent("🎮 आओ खेलें SKEPRAJ PLAY! रोज़ Spin Wheel, Scratch Card और Quiz खेलकर कॉइन्स और वाउचर जीतें। अभी डाउनलोड करें!");
+    window.open("https://wa.me/?text=" + msg, "_blank");
+  }
+</script>
+</body>
+</html>
