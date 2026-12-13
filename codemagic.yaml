@@ -7,6 +7,7 @@ workflows:
     scripts:
       - name: Build Debug APK
         script: |
+          if [ -d "skepraj_play_apk" ]; then cd skepraj_play_apk; fi
           gradle assembleDebug
     artifacts:
-      - app/build/outputs/apk/debug/*.apk
+      - "**/build/outputs/apk/debug/*.apk"
