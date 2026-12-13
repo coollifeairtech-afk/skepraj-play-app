@@ -1,13 +1,17 @@
 workflows:
   android-apk-workflow:
-    name: Build SKEPRAJ PLAY Real AdMob APK
+    name: Build SKEPRAJ PLAY APK
     max_build_duration: 15
     environment:
       java: 17
     scripts:
-      - name: Build Debug APK
+      - name: Organize Files & Build APK
         script: |
-          if [ -d "skepraj_play_admob" ]; then cd skepraj_play_admob; fi
+          mkdir -p app/src/main/java/com/skepraj/play app/src/main/assets
+          if [ -f "AndroidManifest.xml" ]; then cp AndroidManifest.xml app/src/main/; fi
+          if [ -f "MainActivity.java" ]; then cp MainActivity.java app/src/main/java/com/skepraj/play/; fi
+          if [ -f "index.html" ]; then cp index.html app/src/main/assets/; fi
+          if [ -f "build (1).gradle" ]; then cp "build (1).gradle" app/build.gradle; fi
           gradle assembleDebug
     artifacts:
-      - "**/build/outputs/apk/debug/*.apk"
+      - app/build/outputs/apk/debug/*.apk
